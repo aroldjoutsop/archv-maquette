@@ -359,3 +359,9 @@ export const infoPages: Record<string, { title: string; body: string[] }> = {
     ],
   },
 };
+
+/** Pièce détourée (fond transparent), comme les silhouettes du modèle. */
+export const cutOf = (p: Product) =>
+  p.slug === "pantalon-pkz" ? p.img : p.img.replace("/sites/archv/", "/sites/archv/cut/").replace(/\.jpg$/, ".png");
+export const studio = (n: string) => `${BASE}/sites/archv/studio/${n}.jpg`;
+export const shortName = (p: Product) => (p.brand.startsWith("Marque") ? p.name.split(" ").slice(0, 2).join(" ") : p.brand);

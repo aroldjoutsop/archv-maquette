@@ -46,7 +46,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="ax-header">
       <button className="ax-header-btn" onClick={onMenu} aria-label="Ouvrir le menu">
-        <span className="ax-burger" />
+        <span className="mr-burger" aria-hidden><i /><i /></span>
         <span>Menu</span>
       </button>
       <Link href="/" className="ax-header-logo" aria-label="Accueil">
@@ -60,6 +60,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
 }
 
 function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { count } = useCart();
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
@@ -67,25 +68,24 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div className={`ax-menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
       <div className="ax-menu-top">
         <button className="ax-header-btn" onClick={onClose}>
-          <span className="ax-close" />
+          <span className="mr-burger is-light" aria-hidden><i /><i /></span>
           <span>Fermer</span>
         </button>
         <Wordmark className="is-light" />
-        <span className="ax-header-btn ax-right ax-ghost">&nbsp;</span>
+        <Link href="/panier" onClick={onClose} className="ax-header-btn ax-right mr-menu-cart">
+          Panier ({count})
+        </Link>
       </div>
       <div className="ax-menu-body">
         <nav className="ax-menu-main">
           <Link href="/collection" onClick={onClose}>
             <sup>01</sup>Collection
           </Link>
-          <Link href="/#defile" onClick={onClose}>
-            <sup>02</sup>Le défilé
-          </Link>
         </nav>
         <div className="ax-menu-side">
           <p className="ax-kicker">Les gammes</p>
           {labels.map((l) => (
-            <Link key={l.slug} href={`/collection?label=${l.slug}`} onClick={onClose} className="ax-menu-row">
+            <Link key={l.slug} href={`/collection?gamme=${l.slug}`} onClick={onClose} className="ax-menu-row">
               <em>{l.name}</em>
               <span>{l.fabric}</span>
             </Link>
@@ -103,47 +103,45 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
 function Footer() {
   const [sent, setSent] = useState(false);
   return (
-    <footer className="ax-footer">
-      <div className="ax-footer-top">
-        <form
-          className="ax-news"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSent(true);
-          }}
-        >
-          <p className="ax-news-title">Recevoir la lettre de The ARCHV Project</p>
-          <div className="ax-news-row">
-            <input type="email" placeholder="Votre adresse e-mail" aria-label="Adresse e-mail" />
-            <button type="submit">S&apos;inscrire</button>
-          </div>
-          {sent && <p className="ax-news-note">Maquette : aucune adresse n&apos;est enregistrée.</p>}
-        </form>
-        <div className="ax-footer-cols">
-          <div>
-            <p className="ax-kicker">The ARCHV Project</p>
-            <Link href="/collection">Collection</Link>
-            <Link href="/#defile">Le défilé</Link>
-            <Link href="/infos/contact">Instagram @the_archvproject</Link>
-          </div>
-          <div>
-            <p className="ax-kicker">Service client</p>
-            <Link href="/infos/mes-commandes">Mes commandes</Link>
-            <Link href="/infos/livraison">Livraison</Link>
-            <Link href="/infos/cgv">CGV</Link>
-            <Link href="/infos/mentions-legales">Mentions légales</Link>
-            <Link href="/infos/confidentialite">Confidentialité</Link>
-            <Link href="/infos/contact">Contact</Link>
-          </div>
+    <footer className="mr-footer">
+      <form
+        className="mr-news"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSent(true);
+        }}
+      >
+        <em className="mr-news-title">Recevoir la lettre The ARCHV</em>
+        <div className="mr-news-row">
+          <label htmlFor="mr-news-mail" className="mr-sr">
+            Votre adresse e-mail
+          </label>
+          <input id="mr-news-mail" type="email" placeholder="Votre adresse e-mail" />
+          <button type="submit">S&apos;inscrire</button>
+        </div>
+        <p className="mr-news-note" role="status">
+          {sent ? "Maquette : aucune adresse n'est enregistrée." : ""}
+        </p>
+      </form>
+      <div className="mr-footer-cols">
+        <div>
+          <span className="mr-footer-h">Projet</span>
+          <Link href="/collection">Collection</Link>
+        </div>
+        <div>
+          <span className="mr-footer-h">Service client</span>
+          <Link href="/infos/mes-commandes">Mes commandes</Link>
+          <Link href="/infos/livraison">Livraison</Link>
+          <Link href="/infos/cgv">CGV</Link>
+          <Link href="/infos/mentions-legales">Mentions légales</Link>
+          <Link href="/infos/confidentialite">Confidentialité</Link>
+          <Link href="/infos/contact">Contact</Link>
         </div>
       </div>
-      <div className="ax-footer-logo">
+      <div className="mr-footer-logo" role="img" aria-label="The ARCHV Project">
         <Wordmark className="is-light is-huge" />
       </div>
-      <div className="ax-footer-bottom">
-        <span>© 2026 The ARCHV Project</span>
-        <span>Maquette · éléments marqués ◌ à compléter</span>
-      </div>
+      <span className="mr-footer-copy">© 2026 The ARCHV Project. Maquette, éléments ◌ à compléter.</span>
     </footer>
   );
 }

@@ -36,12 +36,10 @@ export function Product({ slug }: { slug: string }) {
         </div>
         <aside className="ax-prod-panel">
           <p className="ax-crumb">
-            <Link href="/collection">Collection</Link> — <Link href={`/collection?label=${lab.slug}`}>{lab.name}</Link>
+            <Link href="/collection">Collection</Link> — <Link href={`/collection?gamme=${lab.slug}`}>{lab.name}</Link>
           </p>
-          <p className="ax-kicker is-gold">{pr.brand}</p>
           <h1>{pr.name}</h1>
           <p className="ax-price">{chf(pr.price)}</p>
-          <p className="ax-prod-desc">{pr.desc}</p>
           <hr />
           <p className="ax-kicker">
             Coloris — <em>{pr.colors[color]?.name}</em>

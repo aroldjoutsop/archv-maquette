@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Photo } from "./Photo";
 import { Mark } from "./Logo";
-import { BASE, chf, fromPrice, labelOf, labels, products, productsOf } from "./data";
+import { chf, cutOf, fromPrice, labelOf, labels, products, productsOf, shortName, studio } from "./data";
 
 function useAuto(len: number, ms: number) {
   const [i, setI] = useState(0);
@@ -16,175 +15,210 @@ function useAuto(len: number, ms: number) {
   return { i, setI, paused, setPaused };
 }
 
-function PauseBtn({ paused, onClick, light = false }: { paused: boolean; onClick: () => void; light?: boolean }) {
-  return (
-    <button className={`ax-pause ${light ? "is-light" : ""}`} onClick={onClick} aria-label={paused ? "Lecture" : "Pause"}>
-      {paused ? "▶" : "❚❚"}
-    </button>
+function PauseIcon({ paused }: { paused: boolean }) {
+  return paused ? (
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+      <path d="M3 1.5v9l7-4.5z" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+      <path d="M4 2v8M8 2v8" stroke="currentColor" strokeWidth="1" />
+    </svg>
   );
 }
 
+function Arrow({ left = false }: { left?: boolean }) {
+  return (
+    <svg viewBox="0 0 22 10" width="22" height="10" aria-hidden style={left ? { transform: "scaleX(-1)" } : undefined}>
+      <path d="M0 5h21M16.5 0.5L21 5l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** 1. Carrousel de pièces détourées, avec le nom de la gamme en très grand derrière. */
+const silItems = products.filter((p) => p.slug !== "pantalon-pkz");
+
 function Silhouettes() {
-  const n = products.length;
+  const n = silItems.length;
   const { i, setI, paused, setPaused } = useAuto(n, 3800);
-  const cur = products[i];
+  const cur = silItems[i];
   const lab = labelOf(cur);
   return (
-    <section className="ax-sil">
-      <div className="ax-sil-word" key={lab.slug}>
-        {lab.name}
+    <section className="mr-sil" aria-label="Pièces de la collection, flèches gauche et droite pour défiler">
+      <div className="mr-sil-word" key={lab.slug} aria-hidden>
+        {lab.name.split(" ")[0]}
       </div>
-      <div className="ax-sil-stage">
-        {[-2, -1, 0, 1, 2].map((d) => {
-          const pr = products[(i + d + n) % n];
+      <ul className="mr-sil-list">
+        {silItems.map((pr, k) => {
+          let d = k - i;
+          if (d > n / 2) d -= n;
+          if (d < -n / 2) d += n;
+          const pos = d < -2 ? "out-l" : d > 2 ? "out-r" : `p${d + 2}`;
           return (
-            <Link
-              key={d}
-              href={`/produit/${pr.slug}`}
-              className={`ax-sil-item d${d < 0 ? "m" : ""}${Math.abs(d)}`}
-              aria-label={pr.name}
-            >
-              <img src={pr.img} alt="" />
-            </Link>
+            <li key={pr.slug} className={`mr-sil-item ${pos}`}>
+              {d === 0 ? (
+                <Link href={`/produit/${pr.slug}`} aria-label={`Voir la pièce : ${pr.name}`}>
+                  <img src={cutOf(pr)} alt="" />
+                </Link>
+              ) : (
+                <button onClick={() => setI(k)} aria-label={`Afficher la pièce ${k + 1} : ${pr.name}`} tabIndex={Math.abs(d) > 2 ? -1 : 0}>
+                  <img src={cutOf(pr)} alt="" />
+                </button>
+              )}
+            </li>
           );
         })}
-      </div>
-      <div className="ax-sil-ctrl">
-        <button onClick={() => setI((i - 1 + n) % n)} aria-label="Précédent">←</button>
-        <span>
-          <em>{cur.brand}</em> · {cur.name}
-        </span>
-        <button onClick={() => setI((i + 1) % n)} aria-label="Suivant">→</button>
-        <PauseBtn paused={paused} onClick={() => setPaused(!paused)} />
+      </ul>
+      <div className="mr-sil-ctrl">
+        <div className="mr-sil-nav">
+          <button onClick={() => setI((i - 1 + n) % n)} aria-label="Précédent">
+            <Arrow left />
+          </button>
+          <p key={cur.slug}>{shortName(cur)}</p>
+          <button onClick={() => setI((i + 1) % n)} aria-label="Suivant">
+            <Arrow />
+          </button>
+        </div>
+        <button className="mr-sil-pause" onClick={() => setPaused(!paused)} aria-label={paused ? "Reprendre le défilement" : "Mettre le défilement en pause"}>
+          <PauseIcon paused={paused} />
+        </button>
       </div>
     </section>
   );
 }
 
 const slides = [
-  ["chanel", "burberry-gosford", "gucci"],
-  ["maje", "sac-gris", "furla"],
-  ["veste-cuir", "harris-tweed", "danse-lente"],
+  { src: studio("hero-1"), alt: "Sacs Danse Lente, Chanel et Burberry, escarpins Gucci" },
+  { src: studio("hero-2"), alt: "Sac Harris Tweed, escarpins Maje et Jimmy Choo, sacs gris et Sequoia" },
+  { src: studio("hero-3"), alt: "Veste en cuir, jupe en laine, sac Playboy et plateformes Steve Madden" },
 ];
 
+/** 2. Grand diaporama photo pleine largeur. */
 function Slider() {
-  const { i, setI, paused, setPaused } = useAuto(slides.length, 5200);
+  const { i, setI, paused, setPaused } = useAuto(slides.length, 6000);
   return (
-    <section className="ax-hero">
-      {slides.map((s, k) => (
-        <div key={k} className={`ax-hero-slide ${k === i ? "is-on" : ""}`}>
-          <div className="ax-hero-tri">
-            {s.map((n) => (
-              <img key={n} src={`${BASE}/sites/archv/${n}.jpg`} alt="" />
-            ))}
+    <section className="mr-hero" aria-label="Les gammes en photos">
+      <div className="mr-hero-track">
+        {slides.map((s, k) => (
+          <div key={k} className={`mr-hero-slide ${k === i ? "is-on" : ""}`} role="group" aria-label={`${k + 1} sur ${slides.length}`}>
+            <img src={s.src} alt={s.alt} />
           </div>
-        </div>
-      ))}
-      <div className="ax-hero-text">
+        ))}
+      </div>
+      <div className="mr-hero-text">
         <h1>
-          Self
-          <br />
-          <em>expression</em>
+          Self <em>expression</em>
         </h1>
-        <Link href="/collection" className="ax-link is-light">
+        <Link href="/collection" className="mr-hero-link">
           Explorer la collection
         </Link>
-      </div>
-      <div className="ax-hero-bars">
-        {slides.map((_, k) => (
-          <button key={k} onClick={() => setI(k)} className={k === i ? "is-on" : ""} aria-label={`Image ${k + 1}`}>
-            <i style={{ animationPlayState: paused ? "paused" : "running" }} />
+        <div className="mr-hero-bars">
+          {slides.map((_, k) => (
+            <button key={k} onClick={() => setI(k)} className={k === i ? "is-on" : k < i ? "is-done" : ""} aria-label={`Photo ${k + 1} sur ${slides.length}`}>
+              <i key={`${i}-${paused}`} style={{ animationPlayState: paused ? "paused" : "running" }} />
+            </button>
+          ))}
+          <button className="mr-hero-pause" onClick={() => setPaused(!paused)} aria-label={paused ? "Reprendre" : "Mettre le défilement des photos en pause"}>
+            <PauseIcon paused={paused} />
           </button>
-        ))}
-        <PauseBtn light paused={paused} onClick={() => setPaused(!paused)} />
+        </div>
       </div>
     </section>
   );
 }
 
+/** 3. Phrase d'introduction. */
 function Intro() {
   return (
-    <section className="ax-intro">
-      <Mark className="ax-intro-mark" />
+    <section className="mr-intro">
+      <Mark className="mr-intro-mark" />
       <p>
-        The ARCHV Project fait vivre la mode de seconde main comme une façon de se raconter : des pièces de maisons
-        et de créateurs, choisies une à une, mesurées et photographiées avec soin, puis envoyées depuis la Suisse.
+        Des sacs, des souliers et des vêtements de seconde main, choisis un à un pour la pièce qu&apos;ils racontent et
+        envoyés depuis la Suisse.
       </p>
     </section>
   );
 }
 
+/** 4. Les trois gammes, photo d'un côté et texte de l'autre. */
 function Ranges() {
   const thumbs = [2, 2, 4];
-  const hero = ["chanel-istanbul", "maje-daim-rouge", "veste-cuir-noir"];
+  const shown: Record<string, string[]> = {
+    sacs: ["danse-lente-mini", "furla-babylon"],
+    souliers: ["maje-daim-rouge", "steve-madden-plateformes"],
+    vetements: ["veste-cuir-noir", "jupe-midi-laine", "jean-calvin-klein", "casquette-militaire"],
+  };
   return (
-    <section className="ax-ranges">
+    <>
       {labels.map((l, k) => {
-        const main = products.find((p) => p.slug === hero[k])!;
-        const items = productsOf(l.slug)
-          .filter((p) => p.slug !== main.slug)
+        const items = (shown[l.slug] ?? [])
+          .map((s) => products.find((p) => p.slug === s)!)
+          .filter(Boolean)
           .slice(0, thumbs[k]);
+        const fallback = productsOf(l.slug).slice(0, thumbs[k]);
+        const list = items.length ? items : fallback;
         return (
-          <article key={l.slug} className={`ax-range ${k % 2 ? "is-rev is-beige" : ""}`}>
-            <div className="ax-range-img">
-              <Link href={`/produit/${main.slug}`} style={{ background: l.tone }}>
-                <img src={main.img} alt={`${main.brand}, ${main.name}`} />
-              </Link>
-            </div>
-            <div className="ax-range-text">
-              <span className="ax-numeral">{l.numeral}</span>
-              {l.badge && <span className="ax-badge">{l.badge}</span>}
+          <section key={l.slug} className={`mr-range ${k === 1 ? "is-rev is-beige" : ""}`}>
+            <Link href={`/collection?gamme=${l.slug}`} className="mr-range-img" tabIndex={-1} aria-hidden>
+              <img src={studio(`gamme-${k + 1}`)} alt="" />
+            </Link>
+            <div className="mr-range-head">
+              <span className="mr-numeral">{l.numeral}</span>
+              {l.badge && <span className="mr-badge">{l.badge}</span>}
               <h2>{l.name}</h2>
-              <p className="ax-fabric">{l.fabric}</p>
-              <p className="ax-range-p">{l.intro}</p>
-              <p className="ax-from">
-                À partir de <em>{chf(fromPrice(l.slug))}</em>
-              </p>
-              <div className={`ax-thumbs n${items.length}`}>
-                {items.map((pr) => (
-                  <Link key={pr.slug} href={`/produit/${pr.slug}`} className="ax-thumb">
-                    <span className="ax-thumb-img">
-                      <img src={pr.img} alt="" />
+              <span className="mr-fabric">{l.fabric}</span>
+            </div>
+            <div className="mr-range-body">
+              <p>{l.intro}</p>
+              <span className="mr-from">À partir de {chf(fromPrice(l.slug))}</span>
+              <div className="mr-thumbs">
+                {list.map((pr) => (
+                  <Link key={pr.slug} href={`/produit/${pr.slug}`} className="mr-thumb" aria-label={`${pr.brand}, ${pr.name}`}>
+                    <span className="mr-thumb-img">
+                      <img src={cutOf(pr)} alt="" />
                     </span>
-                    <span>
-                      {pr.brand.startsWith("Marque") ? chf(pr.price) : `${pr.brand} · ${chf(pr.price)}`}
-                    </span>
+                    <span className="mr-thumb-name">{shortName(pr)}</span>
                   </Link>
                 ))}
               </div>
-              <Link href={`/collection?label=${l.slug}`} className="ax-link">
-                Voir la gamme
+              <Link href={`/collection?gamme=${l.slug}`} className="mr-link">
+                Découvrir la gamme
               </Link>
             </div>
-          </article>
+          </section>
         );
       })}
-    </section>
+    </>
   );
 }
 
-function Show() {
+/** 5. Section sur fond vert sombre, deux colonnes décalées. */
+function Craft() {
   return (
-    <section className="ax-show" id="defile">
-      <p className="ax-kicker is-gold">Le défilé</p>
-      <h2>
-        Une soirée, <em>trois univers</em>
-      </h2>
-      <div className="ax-show-cols">
-        <div>
-          <Photo dark tone="#4a4540" figures={3} offset={1} caption="Photo du podium à placer" />
-          <h3>Designers émergents</h3>
+    <section className="mr-craft" id="defile">
+      <div className="mr-craft-head">
+        <span className="mr-craft-label">Le projet</span>
+        <h2>Choisi, vérifié et photographié à la main</h2>
+      </div>
+      <div className="mr-craft-cols">
+        <div className="mr-craft-col">
+          <div className="mr-craft-img">
+            <img src={studio("detail-1")} alt="Gros plan du cuir matelassé du sac Chanel" />
+          </div>
+          <h3>La sélection</h3>
           <p>
-            Le 10 novembre 2026, au Nucleo du Vortex sur le campus de l&apos;UNIL, Noaïa, Upcycle Down et Sarnoir
-            ont défilé aux côtés des pièces de The ARCHV Project.
+            Chaque pièce est choisie pour sa maison, sa matière et son histoire, puis décrite telle qu&apos;elle est :
+            taille, état et défauts éventuels.
           </p>
         </div>
-        <div className="is-low">
-          <Photo dark tone="#3d3a36" figures={2} offset={4} caption="Photo de l'exposition à placer" />
-          <h3>Exposition-vente</h3>
+        <div className="mr-craft-col is-low">
+          <div className="mr-craft-img">
+            <img src={studio("detail-2")} alt="Gros plan de la toile à carreaux du sac Burberry" />
+          </div>
+          <h3>Le défilé</h3>
           <p>
-            Après le défilé et sa performance lyrique, les pièces ont été présentées lors d&apos;une exposition-vente
-            éphémère, entrée libre sur réservation.
+            Le 10 novembre 2026, au Nucleo du Vortex à l&apos;UNIL, les pièces ont défilé aux côtés de Noaïa, Upcycle
+            Down et Sarnoir, avant une exposition-vente.
           </p>
         </div>
       </div>
@@ -199,7 +233,7 @@ export function Home() {
       <Slider />
       <Intro />
       <Ranges />
-      <Show />
+      <Craft />
     </>
   );
 }
