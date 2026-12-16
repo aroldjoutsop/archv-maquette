@@ -364,4 +364,9 @@ export const infoPages: Record<string, { title: string; body: string[] }> = {
 export const cutOf = (p: Product) =>
   p.slug === "pantalon-pkz" ? p.img : p.img.replace("/sites/archv/", "/sites/archv/cut/").replace(/\.jpg$/, ".png");
 export const studio = (n: string) => `${BASE}/sites/archv/studio/${n}.jpg`;
-export const shortName = (p: Product) => (p.brand.startsWith("Marque") ? p.name.split(" ").slice(0, 2).join(" ") : p.brand);
+const stop = new Set(["en", "de", "du", "à", "style", "midi"]);
+export const shortName = (p: Product) => {
+  if (!p.brand.startsWith("Marque")) return p.brand;
+  const w = p.name.split(" ");
+  return stop.has(w[1]?.toLowerCase()) ? w[0] : w.slice(0, 2).join(" ");
+};
