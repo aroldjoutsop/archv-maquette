@@ -299,7 +299,6 @@ h1, h2, h3 { font-family: var(--ax-serif); font-weight: 400; margin: 0; letter-s
   .ax-card-name { font-size: 22px; }
   .ax-prod { grid-template-columns: 1fr; }
   .ax-prod-img { height: 560px; }
-  .ax-prod-imgs .ax-prod-img:nth-child(n + 3) { display: none; }
   .ax-prod-panel { position: static; height: auto; padding: 46px 22px 70px; }
   .ax-duo { grid-template-columns: 1fr; }
   .ax-duo-img { height: 520px; }

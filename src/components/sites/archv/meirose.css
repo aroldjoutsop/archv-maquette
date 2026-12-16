@@ -341,7 +341,7 @@ body { background: var(--mr-cream); color: var(--mr-text); }
 :root { --mr-ease: cubic-bezier(0.2, 0.6, 0.2, 1); --mr-hover: #6a7f4c; }
 
 /* Apparition au défilement : le bloc monte de 28px et se révèle, en cascade. */
-.mr-rv { opacity: 0; transform: translateY(28px); transition: opacity 1.1s var(--mr-ease) var(--d, 0s), transform 1.1s var(--mr-ease) var(--d, 0s); }
+.mr-rv { opacity: 0; transform: translateY(22px); transition: opacity 0.8s var(--mr-ease) var(--d, 0s), transform 0.8s var(--mr-ease) var(--d, 0s); }
 .mr-rv.is-in { opacity: 1; transform: none; }
 .mr-range-img.mr-rv, .mr-craft-col.mr-rv { transform: none; }
 .mr-range-img.mr-rv img, .mr-craft-col.mr-rv img { transform: scale(1.08); transition: transform 1.8s var(--mr-ease) var(--d, 0s); }
@@ -415,3 +415,17 @@ body { background: var(--mr-cream); color: var(--mr-text); }
 }
 .ax-qty { border: 0; }
 .ax-total span:last-child { font-family: var(--ax-sans) !important; font-variant-numeric: lining-nums; font-size: 20px; letter-spacing: 0.02em; }
+
+/* Galerie de la fiche : quatre vues de la vraie photo ; sur téléphone, on glisse d'une photo à l'autre. */
+.ax-prod-gal { position: relative; min-width: 0; }
+.ax-prod-bars { display: none; }
+@media (max-width: 860px) {
+  .ax-prod-imgs { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ax-prod-imgs::-webkit-scrollbar { display: none; }
+  .ax-prod-imgs .ax-prod-img { flex: 0 0 100%; height: min(72vh, 620px); scroll-snap-align: start; }
+  .ax-prod-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 22px 25px 0; }
+  .ax-prod-bars button { height: 13px; border: 0; background: none; padding: 6px 0; cursor: pointer; }
+  .ax-prod-bars button::after { content: ""; display: block; height: 1px; background: #cfc6b8; transition: background 0.4s, height 0.4s; }
+  .ax-prod-bars button.is-on::after { background: #1d1b16; height: 2px; }
+  .ax-prod-panel { padding-top: 40px; }
+}

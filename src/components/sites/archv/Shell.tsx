@@ -160,23 +160,42 @@ function useReveal(path: string) {
             io.unobserve(e.target);
           }
         }),
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px 60px 0px" },
     );
     const tag = () => {
       document.querySelectorAll<HTMLElement>(RV).forEach((el) => {
         if (el.classList.contains("mr-rv")) return;
         const sib = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
-        el.style.setProperty("--d", `${Math.min(sib, 6) * 0.09}s`);
+        el.style.setProperty("--d", `${Math.min(sib, 4) * 0.07}s`);
         el.classList.add("mr-rv");
         io.observe(el);
       });
     };
     tag();
+    // Filet de sécurité : tout ce qui est déjà à l'écran ou au-dessus s'affiche, même si l'observateur a manqué l'élément.
+    const sweep = () => {
+      const lim = window.innerHeight + 60;
+      document.querySelectorAll<HTMLElement>(".mr-rv:not(.is-in)").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < lim && (r.width > 0 || r.height > 0)) el.classList.add("is-in");
+      });
+    };
+    let t = 0;
+    const onScroll = () => {
+      if (!t) t = window.setTimeout(() => { t = 0; sweep(); }, 120);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const t0 = window.setTimeout(sweep, 400);
     const mo = new MutationObserver(tag);
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       io.disconnect();
       mo.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(t0);
+      window.clearTimeout(t);
     };
   }, [path]);
 }

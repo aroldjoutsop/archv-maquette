@@ -1,9 +1,16 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Card, Swatches } from "./Collection";
 import { useCart } from "./Cart";
-import { chf, labelOf, products } from "./data";
+import { chf, labelOf, products, shortName } from "./data";
+
+const VIEWS: CSSProperties[] = [
+  {},
+  { transform: "scale(1.8)", transformOrigin: "50% 55%" },
+  { transform: "scale(2.2)", transformOrigin: "28% 30%" },
+  { transform: "scale(2.2)", transformOrigin: "72% 78%" },
+];
 
 export function Product({ slug }: { slug: string }) {
   const pr = products.find((x) => x.slug === slug)!;
@@ -13,6 +20,7 @@ export function Product({ slug }: { slug: string }) {
   const [guide, setGuide] = useState(false);
   const [ship, setShip] = useState(false);
   const [added, setAdded] = useState(false);
+  const [view, setView] = useState(0);
   const { add } = useCart();
   const others = [
     ...products.filter((x) => x.slug !== slug && x.label === pr.label),
@@ -23,16 +31,40 @@ export function Product({ slug }: { slug: string }) {
   return (
     <>
       <section className="ax-prod">
-        <div className="ax-prod-imgs">
-          {[0, 1, 2, 3].map((k) => (
-            <div key={k} className="ax-prod-img" style={{ background: k % 2 ? "#e6dfd4" : "#dcd4c8" }}>
-              {k < 2 ? (
-                <img src={pr.img} alt={k === 0 ? `${pr.brand}, ${pr.name}` : ""} className={k === 1 ? "is-zoom" : ""} />
-              ) : (
-                <span className="ax-photo-cap is-ink">◌ Vue {k + 1} de la pièce à placer</span>
-              )}
-            </div>
-          ))}
+        <div className="ax-prod-gal">
+          <div
+            className="ax-prod-imgs"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.scrollWidth > el.clientWidth) setView(Math.round(el.scrollLeft / el.clientWidth));
+            }}
+          >
+            {VIEWS.map((v, k) => (
+              <div key={k} className="ax-prod-img">
+                <img
+                  src={pr.img}
+                  alt={k === 0 ? `${pr.brand}, ${pr.name}` : `${pr.name}, détail ${k}`}
+                  className={k ? "is-zoom" : ""}
+                  style={v}
+                  loading={k ? "lazy" : "eager"}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="ax-prod-bars">
+            {VIEWS.map((_, k) => (
+              <button
+                key={k}
+                type="button"
+                aria-label={`Afficher la photo ${k + 1} sur ${VIEWS.length}`}
+                className={view === k ? "is-on" : ""}
+                onClick={(e) => {
+                  const box = e.currentTarget.parentElement?.previousElementSibling as HTMLElement | null;
+                  box?.scrollTo({ left: k * box.clientWidth, behavior: "smooth" });
+                }}
+              />
+            ))}
+          </div>
         </div>
         <aside className="ax-prod-panel">
           <p className="ax-crumb">
@@ -95,7 +127,7 @@ export function Product({ slug }: { slug: string }) {
         <div className="ax-duo-text">
           <p className="ax-kicker is-gold">La pièce en détail</p>
           <h2>
-            {pr.brand} <em>· {lab.name.toLowerCase()}</em>
+            {pr.brand.startsWith("Marque") ? shortName(pr) : pr.brand} <em>· {lab.name.toLowerCase()}</em>
           </h2>
           <p>{pr.desc}</p>
           <p className="ax-duo-line">
@@ -105,7 +137,7 @@ export function Product({ slug }: { slug: string }) {
             <span>Taille</span> {pr.size}
           </p>
           <p className="ax-duo-line">
-            <span>À côté</span> {duo.brand}, {duo.name}
+            <span>À côté</span> {duo.brand.startsWith("Marque") ? duo.name : `${duo.brand}, ${duo.name}`}
           </p>
         </div>
       </section>
