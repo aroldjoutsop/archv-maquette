@@ -1,5 +1,5 @@
-:HL["/archv-maquette/_next/static/chunks/3z0ncuvo_z5v4.css","style"]
+:HL["/archv-maquette/_next/static/chunks/2-r1o6s548l54.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"collection","h":96,"c":"$Q2"}]]
-0:{"b":"8tyxfID1UCATXJG5YkaB7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jIgBT63sFssQXQAJxI7DE","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
