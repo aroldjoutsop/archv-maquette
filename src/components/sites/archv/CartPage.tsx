@@ -31,10 +31,10 @@ export function CartPage() {
                     <img src={pr.img} alt="" />
                   </span>
                   <div>
-                    <p className="ax-kicker">{pr.brand}</p>
-                    <p className="ax-cart-name">{pr.name}</p>
+                    <Link href={`/produit/${pr.slug}`} className="ax-cart-name">{pr.name}</Link>
                     <p className="ax-cart-meta">
-                      {l.size.startsWith("Taille") ? l.size : `Taille ${l.size}`} · {pr.colors[l.color]?.name}
+                      {pr.brand.startsWith("Marque") ? "" : `${pr.brand} · `}
+                      {pr.colors[l.color]?.name} · {l.size.startsWith("Taille") ? l.size : `Taille ${l.size}`}
                     </p>
                     <div className="ax-qty">
                       <button onClick={() => setQty(i, l.qty - 1)} aria-label="Moins">−</button>
@@ -66,7 +66,7 @@ export function CartPage() {
               <span>Total</span>
               <span>{chf(total)}</span>
             </p>
-            <button className="ax-btn is-outline is-full" onClick={() => setNote(true)}>
+            <button className="ax-btn is-full" onClick={() => setNote(true)}>
               Passer commande
             </button>
             {note && <p className="ax-news-note is-ink">Maquette : le paiement n&apos;est pas branché.</p>}

@@ -9,7 +9,7 @@ export function Product({ slug }: { slug: string }) {
   const pr = products.find((x) => x.slug === slug)!;
   const lab = labelOf(pr);
   const [color, setColor] = useState(0);
-  const [size, setSize] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(pr.size);
   const [guide, setGuide] = useState(false);
   const [ship, setShip] = useState(false);
   const [added, setAdded] = useState(false);
@@ -65,13 +65,15 @@ export function Product({ slug }: { slug: string }) {
               setAdded(true);
             }}
           >
-            {!size ? "Choisir une taille" : added ? "Ajouté au panier" : "Ajouter au panier"}
+            {!size ? "Choisir une taille" : "Ajouter au panier"}
           </button>
-          {added && (
-            <Link href="/panier" className="ax-under">
-              Voir le panier
-            </Link>
-          )}
+          <p className={`ax-added ${added ? "is-on" : ""}`} role="status">
+            {added ? (
+              <>
+                Ajouté au panier · <Link href="/panier">Voir le panier</Link>
+              </>
+            ) : null}
+          </p>
           <div className={`ax-acc ${ship ? "is-open" : ""}`}>
             <button onClick={() => setShip(!ship)}>
               Livraison <span>{ship ? "−" : "+"}</span>
