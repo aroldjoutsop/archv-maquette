@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mark } from "./Logo";
-import { BASE, chf, cutOf, fromPrice, labelOf, labels, products, productsOf, shortName, studio } from "./data";
+import { BASE, chf, cutOf, fromPrice, labels, products, productsOf, shortName, studio } from "./data";
 
 function useAuto(len: number, ms: number) {
   const [i, setI] = useState(0);
@@ -35,16 +35,21 @@ function Arrow({ left = false }: { left?: boolean }) {
   );
 }
 
-/** 1. Carrousel de silhouettes : des personnes qui portent un sac, avec un très grand mot derrière.
- *  ◌ Photos d'illustration (Pexels, libres de droits), à remplacer par les photos des looks ARCHV. */
-const looks = [
-  { src: "look-4", alt: "Femme en ensemble blanc, un sac à main à la main" },
-  { src: "look-2", alt: "Homme en costume noir, un sac noir à la main" },
-  { src: "look-1", alt: "Femme en col roulé beige et jupe en maille, un petit sac noir à la main" },
-  { src: "look-5", alt: "Femme en robe rayée, un sac à main noir à la main" },
-  { src: "look-6", alt: "Femme en tunique rouge brodée, un sac à main noir à la main" },
-  { src: "look-3", alt: "Femme en tunique corail et legging, un sac à chaîne noir à la main" },
-].map((l, k) => ({ ...l, src: `${BASE}/sites/archv/people/${l.src}.webp`, name: `Look ${String(k + 1).padStart(2, "0")}` }));
+/** 1. Carrousel de silhouettes : des personnes qui portent un sac ARCHV, avec un très grand mot derrière.
+ *  ◌ Les personnes sont des photos d'illustration (Pexels, libres de droits) ; les sacs sont les vraies pièces ARCHV,
+ *  posés par montage. À remplacer par les photos des looks ARCHV. */
+const lookDefs = [
+  { src: "look-4", slug: "harris-tweed-cabas", who: "Femme en ensemble blanc" },
+  { src: "look-2", slug: "sequoia-cabas", who: "Homme en costume noir" },
+  { src: "look-1", slug: "danse-lente-mini", who: "Femme en col roulé beige et jupe en maille" },
+  { src: "look-5", slug: "sac-gris-fronce", who: "Femme en robe rayée" },
+  { src: "look-6", slug: "chanel-istanbul", who: "Femme en tunique rouge brodée" },
+  { src: "look-3", slug: "burberry-chevrons", who: "Femme en tunique corail et legging" },
+];
+const looks = lookDefs.map((l) => {
+  const pr = products.find((p) => p.slug === l.slug)!;
+  return { src: `${BASE}/sites/archv/people/${l.src}.webp`, slug: l.slug, name: shortName(pr), alt: `${l.who} qui porte la pièce ${pr.name} (photo d'illustration)`, full: pr.name };
+});
 
 function Silhouettes() {
   const n = looks.length;
@@ -64,11 +69,11 @@ function Silhouettes() {
           return (
             <li key={lk.src} className={`mr-sil-item is-person ${pos}`}>
               {d === 0 ? (
-                <Link href="/collection" aria-label={`${lk.name} : voir la collection`}>
-                  <img src={lk.src} alt={`${lk.alt} (photo d'illustration)`} />
+                <Link href={`/produit/${lk.slug}`} aria-label={`Voir la pièce : ${lk.full}`}>
+                  <img src={lk.src} alt={lk.alt} />
                 </Link>
               ) : (
-                <button onClick={() => setI(k)} aria-label={`Afficher le ${lk.name}`} tabIndex={Math.abs(d) > 2 ? -1 : 0}>
+                <button onClick={() => setI(k)} aria-label={`Afficher la pièce : ${lk.full}`} tabIndex={Math.abs(d) > 2 ? -1 : 0}>
                   <img src={lk.src} alt="" />
                 </button>
               )}
@@ -90,7 +95,7 @@ function Silhouettes() {
           <PauseIcon paused={paused} />
         </button>
       </div>
-      <p className="mr-sil-note">◌ Photos d&apos;illustration, à remplacer par vos photos de looks</p>
+      <p className="mr-sil-note">◌ Personnes en photos d&apos;illustration, à remplacer par vos photos de looks</p>
     </section>
   );
 }
