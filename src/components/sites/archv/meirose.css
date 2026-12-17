@@ -179,6 +179,8 @@ body { background: var(--mr-cream); color: var(--mr-text); }
   .mr-sil-item.is-person img { max-width: 56vw; }
   .mr-sil-item.is-person.p1 img, .mr-sil-item.is-person.p3 img { max-width: 22vw; }
   .mr-sil-note { top: 690px; font-size: 10px; padding: 0 20px; }
+  .mr-sil-item.is-person.p0, .mr-sil-item.is-person.p4 { opacity: 0; }
+  .mr-sil-item.is-person.p1, .mr-sil-item.is-person.p3 { opacity: 0.6; }
   .mr-sil.is-home .mr-sil-word { font-size: 20vw; }
   .mr-hero { height: 605px; }
   .mr-hero h1 { font-size: 46px; margin-bottom: 30px; }
