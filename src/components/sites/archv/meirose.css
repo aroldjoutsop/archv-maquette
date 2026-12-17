@@ -51,6 +51,24 @@ body { background: var(--mr-cream); color: var(--mr-text); }
 .mr-sil-nav p { margin: 0; font-family: var(--ax-serif); font-weight: 400; font-size: 36px; line-height: 1; text-align: center; white-space: nowrap; animation: mr-fade 0.6s ease; }
 .mr-sil-pause { position: absolute; left: calc(50% + 178px); color: var(--mr-text); background: none; border: 0; padding: 8px; cursor: pointer; }
 @keyframes mr-fade { from { opacity: 0; } to { opacity: 1; } }
+.mr-sil-item.is-person img { max-width: 260px; filter: none; }
+.mr-sil-item.is-person.p1 img, .mr-sil-item.is-person.p3 img { max-width: 170px; }
+.mr-sil-item.is-person.p0 img, .mr-sil-item.is-person.p4 img { max-width: 120px; }
+.mr-sil-item.is-person.p1, .mr-sil-item.is-person.p3 { opacity: 0.62; filter: grayscale(0.55); }
+.mr-sil-item.is-person.p0, .mr-sil-item.is-person.p4 { opacity: 0.3; filter: grayscale(0.7); }
+.mr-sil-note { position: absolute; left: 0; right: 0; top: 790px; margin: 0; text-align: center; font-size: 11px; letter-spacing: 0.08em; color: var(--mr-text); opacity: 0.55; }
+/* Ordinateur : l'accueil tient dans l'écran, comme Meirose (hauteur de l'écran moins l'en-tête) */
+@media (min-width: 861px) {
+  .mr-sil.is-home { --h: max(520px, calc(100svh - 75px)); height: var(--h); }
+  .mr-sil.is-home .mr-sil-word { top: calc(var(--h) * 0.08); font-size: min(17vw, calc(var(--h) * 0.44)); }
+  .mr-sil.is-home .mr-sil-list { height: calc(var(--h) * 0.72); }
+  .mr-sil-item.is-person.p2 { height: calc(var(--h) * 0.65); }
+  .mr-sil-item.is-person.p1, .mr-sil-item.is-person.p3 { height: calc(var(--h) * 0.41); }
+  .mr-sil-item.is-person.p0, .mr-sil-item.is-person.p4 { height: calc(var(--h) * 0.3); }
+  .mr-sil-item.is-person.out-l, .mr-sil-item.is-person.out-r { height: calc(var(--h) * 0.22); }
+  .mr-sil.is-home .mr-sil-ctrl { top: calc(var(--h) * 0.85 - 20px); }
+  .mr-sil.is-home .mr-sil-note { top: calc(var(--h) * 0.94); }
+}
 
 /* 2. Diaporama */
 .mr-hero { position: relative; height: 810px; overflow: hidden; background: #8b8b89; color: #fff; }
@@ -158,6 +176,10 @@ body { background: var(--mr-cream); color: var(--mr-text); }
   .mr-sil-nav { grid-template-columns: 40px 180px 40px; }
   .mr-sil-nav p { font-size: 27px; }
   .mr-sil-pause { left: calc(50% + 140px); }
+  .mr-sil-item.is-person img { max-width: 56vw; }
+  .mr-sil-item.is-person.p1 img, .mr-sil-item.is-person.p3 img { max-width: 22vw; }
+  .mr-sil-note { top: 690px; font-size: 10px; padding: 0 20px; }
+  .mr-sil.is-home .mr-sil-word { font-size: 20vw; }
   .mr-hero { height: 605px; }
   .mr-hero h1 { font-size: 46px; margin-bottom: 30px; }
   .mr-hero-link { font-size: 10px; margin-bottom: 30px; }

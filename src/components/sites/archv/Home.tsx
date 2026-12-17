@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mark } from "./Logo";
-import { chf, cutOf, fromPrice, labelOf, labels, products, productsOf, shortName, studio } from "./data";
+import { BASE, chf, cutOf, fromPrice, labelOf, labels, products, productsOf, shortName, studio } from "./data";
 
 function useAuto(len: number, ms: number) {
   const [i, setI] = useState(0);
@@ -35,34 +35,41 @@ function Arrow({ left = false }: { left?: boolean }) {
   );
 }
 
-/** 1. Carrousel de pièces détourées, avec le nom de la gamme en très grand derrière. */
-const silItems = products.filter((p) => p.slug !== "pantalon-pkz");
+/** 1. Carrousel de silhouettes : des personnes qui portent un sac, avec un très grand mot derrière.
+ *  ◌ Photos d'illustration (Pexels, libres de droits), à remplacer par les photos des looks ARCHV. */
+const looks = [
+  { src: "look-4", alt: "Femme en ensemble blanc, un sac à main à la main" },
+  { src: "look-2", alt: "Homme en costume noir, un sac noir à la main" },
+  { src: "look-1", alt: "Femme en col roulé beige et jupe en maille, un petit sac noir à la main" },
+  { src: "look-5", alt: "Femme en robe rayée, un sac à main noir à la main" },
+  { src: "look-6", alt: "Femme en tunique rouge brodée, un sac à main noir à la main" },
+  { src: "look-3", alt: "Femme en tunique corail et legging, un sac à chaîne noir à la main" },
+].map((l, k) => ({ ...l, src: `${BASE}/sites/archv/people/${l.src}.webp`, name: `Look ${String(k + 1).padStart(2, "0")}` }));
 
 function Silhouettes() {
-  const n = silItems.length;
+  const n = looks.length;
   const { i, setI, paused, setPaused } = useAuto(n, 3800);
-  const cur = silItems[i];
-  const lab = labelOf(cur);
+  const cur = looks[i];
   return (
-    <section className="mr-sil" aria-label="Pièces de la collection, flèches gauche et droite pour défiler">
-      <div className="mr-sil-word" key={lab.slug} aria-hidden>
-        {lab.name.split(" ")[0]}
+    <section className="mr-sil is-home" aria-label="Silhouettes, flèches gauche et droite pour défiler">
+      <div className="mr-sil-word" aria-hidden>
+        Archive
       </div>
       <ul className="mr-sil-list">
-        {silItems.map((pr, k) => {
+        {looks.map((lk, k) => {
           let d = k - i;
           if (d > n / 2) d -= n;
           if (d < -n / 2) d += n;
           const pos = d < -2 ? "out-l" : d > 2 ? "out-r" : `p${d + 2}`;
           return (
-            <li key={pr.slug} className={`mr-sil-item ${pos}`}>
+            <li key={lk.src} className={`mr-sil-item is-person ${pos}`}>
               {d === 0 ? (
-                <Link href={`/produit/${pr.slug}`} aria-label={`Voir la pièce : ${pr.name}`}>
-                  <img src={cutOf(pr)} alt="" />
+                <Link href="/collection" aria-label={`${lk.name} : voir la collection`}>
+                  <img src={lk.src} alt={`${lk.alt} (photo d'illustration)`} />
                 </Link>
               ) : (
-                <button onClick={() => setI(k)} aria-label={`Afficher la pièce ${k + 1} : ${pr.name}`} tabIndex={Math.abs(d) > 2 ? -1 : 0}>
-                  <img src={cutOf(pr)} alt="" />
+                <button onClick={() => setI(k)} aria-label={`Afficher le ${lk.name}`} tabIndex={Math.abs(d) > 2 ? -1 : 0}>
+                  <img src={lk.src} alt="" />
                 </button>
               )}
             </li>
@@ -74,7 +81,7 @@ function Silhouettes() {
           <button onClick={() => setI((i - 1 + n) % n)} aria-label="Précédent">
             <Arrow left />
           </button>
-          <p key={cur.slug}>{shortName(cur)}</p>
+          <p key={cur.src}>{cur.name}</p>
           <button onClick={() => setI((i + 1) % n)} aria-label="Suivant">
             <Arrow />
           </button>
@@ -83,6 +90,7 @@ function Silhouettes() {
           <PauseIcon paused={paused} />
         </button>
       </div>
+      <p className="mr-sil-note">◌ Photos d&apos;illustration, à remplacer par vos photos de looks</p>
     </section>
   );
 }
