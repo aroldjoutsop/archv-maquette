@@ -3,14 +3,15 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { Card, Swatches } from "./Collection";
 import { useCart } from "./Cart";
-import { chf, labelOf, products, shortName } from "./data";
+import { chf, labelOf, porteOf, products, shortName } from "./data";
 
-const VIEWS: CSSProperties[] = [
+const ZOOMS: CSSProperties[] = [
   {},
   { transform: "scale(1.8)", transformOrigin: "50% 55%" },
   { transform: "scale(2.2)", transformOrigin: "28% 30%" },
   { transform: "scale(2.2)", transformOrigin: "72% 78%" },
 ];
+type View = { src: string; alt: string; style: CSSProperties; worn?: boolean };
 
 export function Product({ slug }: { slug: string }) {
   const pr = products.find((x) => x.slug === slug)!;
@@ -28,6 +29,15 @@ export function Product({ slug }: { slug: string }) {
   ].slice(0, 4);
   const sizes = [pr.size];
   const duo = products.find((x) => x.label === pr.label && x.slug !== slug) ?? pr;
+  const worn = porteOf(pr);
+  const VIEWS: View[] = worn
+    ? [
+        { src: worn, alt: `Personne qui porte la pièce ${pr.name} (photo d'illustration)`, style: {}, worn: true },
+        { src: pr.img, alt: `${pr.brand}, ${pr.name}`, style: {} },
+        { src: pr.img, alt: `${pr.name}, détail 1`, style: ZOOMS[1] },
+        { src: pr.img, alt: `${pr.name}, détail 2`, style: ZOOMS[2] },
+      ]
+    : ZOOMS.map((z, k) => ({ src: pr.img, alt: k === 0 ? `${pr.brand}, ${pr.name}` : `${pr.name}, détail ${k}`, style: z }));
   return (
     <>
       <section className="ax-prod">
@@ -40,14 +50,15 @@ export function Product({ slug }: { slug: string }) {
             }}
           >
             {VIEWS.map((v, k) => (
-              <div key={k} className="ax-prod-img">
+              <div key={k} className={`ax-prod-img${v.worn ? " is-worn" : ""}`}>
                 <img
-                  src={pr.img}
-                  alt={k === 0 ? `${pr.brand}, ${pr.name}` : `${pr.name}, détail ${k}`}
-                  className={k ? "is-zoom" : ""}
-                  style={v}
+                  src={v.src}
+                  alt={v.alt}
+                  className={v.worn ? "is-worn" : k && v.style.transform ? "is-zoom" : ""}
+                  style={v.style}
                   loading={k ? "lazy" : "eager"}
                 />
+                {v.worn && <span className="ax-worn-note">◌ Photo d&apos;illustration, à remplacer par une photo portée</span>}
               </div>
             ))}
           </div>

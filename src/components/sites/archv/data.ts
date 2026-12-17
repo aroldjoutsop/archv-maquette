@@ -363,6 +363,12 @@ export const infoPages: Record<string, { title: string; body: string[] }> = {
 /** Pièce détourée (fond transparent), comme les silhouettes du modèle. */
 export const cutOf = (p: Product) =>
   p.slug === "pantalon-pkz" ? p.img : p.img.replace("/sites/archv/", "/sites/archv/cut/").replace(/\.jpg$/, ".png");
+/** Photo principale « portée » : une personne (photo d'illustration) avec le sac, sur fond studio. */
+const PORTE = new Set([
+  "chanel-istanbul", "burberry-gosford", "burberry-chevrons", "danse-lente-mini", "furla-babylon",
+  "harris-tweed-cabas", "playboy-velours", "sac-gris-fronce", "sequoia-cabas",
+]);
+export const porteOf = (p: Product) => (PORTE.has(p.slug) ? `${BASE}/sites/archv/porte/${p.slug}.jpg` : null);
 export const studio = (n: string) => `${BASE}/sites/archv/studio/${n}.jpg`;
 const stop = new Set(["en", "de", "du", "à", "style", "midi"]);
 export const shortName = (p: Product) => {
