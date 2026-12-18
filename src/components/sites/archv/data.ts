@@ -375,13 +375,13 @@ const TEINTE = new Set([
 ]);
 const hasTint = (p: Product, c: number) => c > 0 && TEINTE.has(p.slug);
 export const porteOf = (p: Product, c = 0) =>
-  PORTE.has(p.slug) ? `${BASE}/sites/archv/porte/${p.slug}${hasTint(p, c) ? "--1" : ""}.jpg` : null;
+  PORTE.has(p.slug) ? `${BASE}/sites/archv/porte/${p.slug}${hasTint(p, c) ? "--1" : ""}.jpg?v=7b` : null;
 /** La pièce seule, détourée et propre, dans le coloris choisi. */
 export const pieceOf = (p: Product, c = 0) =>
   hasTint(p, c)
-    ? `${BASE}/sites/archv/teinte/${p.slug}--1.webp`
+    ? `${BASE}/sites/archv/teinte/${p.slug}--1.webp?v=7b`
     : PORTE.has(p.slug)
-      ? `${BASE}/sites/archv/teinte/${p.slug}--0.webp`
+      ? `${BASE}/sites/archv/teinte/${p.slug}--0.webp?v=7b`
       : cutOf(p);
 export const studio = (n: string) => `${BASE}/sites/archv/studio/${n}.jpg`;
 const stop = new Set(["en", "de", "du", "à", "style", "midi"]);
