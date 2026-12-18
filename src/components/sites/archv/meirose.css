@@ -475,3 +475,19 @@ body { background: var(--mr-cream); color: var(--mr-text); }
 @media (max-width: 860px) {
   .ax-prod-panel { overflow: visible; }
 }
+
+/* Galerie : la pièce entière, bien cadrée, dans le coloris choisi */
+.ax-prod-img.is-piece { background: radial-gradient(ellipse at 50% 42%, #b4b4b1 0%, #a3a3a0 60%, #969693 100%); }
+.ax-prod-img img.is-piece { object-fit: contain; width: 100%; height: 100%; padding: 9% 12%; box-sizing: border-box; filter: drop-shadow(0 14px 18px rgba(40, 36, 30, 0.28)); }
+.ax-prod-img.is-photo { background: #ebe4d8; }
+.ax-prod-img img.is-photo { object-fit: contain; width: 100%; height: 100%; padding: 5% 8%; box-sizing: border-box; }
+.ax-prod-img img { animation: ax-fadein 0.45s ease both; }
+@keyframes ax-fadein { from { opacity: 0; } to { opacity: 1; } }
+.ax-worn-note.is-dark { color: #5d584c; }
+.ax-tint-note { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: 11px; letter-spacing: 0.08em; color: #f5f0e8; opacity: 0.9; pointer-events: none; }
+@media (max-width: 860px) {
+  .ax-prod-img img.is-piece { padding: 8% 10%; }
+}
+@media (min-width: 861px) {
+  .ax-prod-img { height: calc(100vh - 75px); min-height: 460px; }
+}

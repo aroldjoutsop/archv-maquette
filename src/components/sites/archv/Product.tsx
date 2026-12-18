@@ -1,17 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Card, Swatches } from "./Collection";
 import { useCart } from "./Cart";
-import { chf, labelOf, porteOf, products, shortName } from "./data";
+import { chf, labelOf, pieceOf, porteOf, products, shortName } from "./data";
 
-const ZOOMS: CSSProperties[] = [
-  {},
-  { transform: "scale(1.8)", transformOrigin: "50% 55%" },
-  { transform: "scale(2.2)", transformOrigin: "28% 30%" },
-  { transform: "scale(2.2)", transformOrigin: "72% 78%" },
-];
-type View = { src: string; alt: string; style: CSSProperties; worn?: boolean };
+type View = { src: string; alt: string; kind: "worn" | "piece" | "photo" };
 
 export function Product({ slug }: { slug: string }) {
   const pr = products.find((x) => x.slug === slug)!;
@@ -29,15 +23,15 @@ export function Product({ slug }: { slug: string }) {
   ].slice(0, 4);
   const sizes = [pr.size];
   const duo = products.find((x) => x.label === pr.label && x.slug !== slug) ?? pr;
-  const worn = porteOf(pr);
-  const VIEWS: View[] = worn
-    ? [
-        { src: worn, alt: `Personne qui porte la pièce ${pr.name} (photo d'illustration)`, style: {}, worn: true },
-        { src: pr.img, alt: `${pr.brand}, ${pr.name}`, style: {} },
-        { src: pr.img, alt: `${pr.name}, détail 1`, style: ZOOMS[1] },
-        { src: pr.img, alt: `${pr.name}, détail 2`, style: ZOOMS[2] },
-      ]
-    : ZOOMS.map((z, k) => ({ src: pr.img, alt: k === 0 ? `${pr.brand}, ${pr.name}` : `${pr.name}, détail ${k}`, style: z }));
+  const worn = porteOf(pr, color);
+  const cname = pr.colors[color]?.name.toLowerCase();
+  const piece: View = { src: pieceOf(pr, color), alt: `${pr.brand}, ${pr.name}, coloris ${cname}`, kind: "piece" };
+  const photo: View = { src: pr.img, alt: `${pr.name}, photo réelle de la pièce`, kind: "photo" };
+  const VIEWS: View[] = [
+    ...(worn ? [{ src: worn, alt: `Personne qui porte la pièce ${pr.name}, coloris ${cname} (photo d'illustration)`, kind: "worn" as const }] : []),
+    ...(piece.src !== pr.img ? [piece] : []),
+    photo,
+  ];
   return (
     <>
       <section className="ax-prod">
@@ -50,15 +44,13 @@ export function Product({ slug }: { slug: string }) {
             }}
           >
             {VIEWS.map((v, k) => (
-              <div key={k} className={`ax-prod-img${v.worn ? " is-worn" : ""}`}>
-                <img
-                  src={v.src}
-                  alt={v.alt}
-                  className={v.worn ? "is-worn" : k && v.style.transform ? "is-zoom" : ""}
-                  style={v.style}
-                  loading={k ? "lazy" : "eager"}
-                />
-                {v.worn && <span className="ax-worn-note">◌ Photo d&apos;illustration, à remplacer par une photo portée</span>}
+              <div key={v.kind} className={`ax-prod-img is-${v.kind}`}>
+                <img key={v.src} src={v.src} alt={v.alt} className={`is-${v.kind}`} loading={k ? "lazy" : "eager"} />
+                {v.kind === "worn" && <span className="ax-worn-note">◌ Photo d&apos;illustration, à remplacer par une photo portée</span>}
+                {v.kind === "photo" && pr.colors.length > 1 && (
+                  <span className="ax-worn-note is-dark">Photo réelle de la pièce, coloris {pr.colors[0].name.toLowerCase()}</span>
+                )}
+                {v.kind !== "photo" && color > 0 && <span className="ax-tint-note">◌ Coloris {cname} : montage pour la maquette</span>}
               </div>
             ))}
           </div>

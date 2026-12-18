@@ -368,7 +368,21 @@ const PORTE = new Set([
   "chanel-istanbul", "burberry-gosford", "burberry-chevrons", "danse-lente-mini", "furla-babylon",
   "harris-tweed-cabas", "playboy-velours", "sac-gris-fronce", "sequoia-cabas",
 ]);
-export const porteOf = (p: Product) => (PORTE.has(p.slug) ? `${BASE}/sites/archv/porte/${p.slug}.jpg` : null);
+/** Pièces dont le 2e coloris a une image teintée (montage, pour la maquette). */
+const TEINTE = new Set([
+  "burberry-gosford", "burberry-chevrons", "danse-lente-mini", "furla-babylon", "harris-tweed-cabas", "sac-gris-fronce",
+  "gucci-microguccissima", "jupe-midi-laine", "casquette-militaire",
+]);
+const hasTint = (p: Product, c: number) => c > 0 && TEINTE.has(p.slug);
+export const porteOf = (p: Product, c = 0) =>
+  PORTE.has(p.slug) ? `${BASE}/sites/archv/porte/${p.slug}${hasTint(p, c) ? "--1" : ""}.jpg` : null;
+/** La pièce seule, détourée et propre, dans le coloris choisi. */
+export const pieceOf = (p: Product, c = 0) =>
+  hasTint(p, c)
+    ? `${BASE}/sites/archv/teinte/${p.slug}--1.webp`
+    : PORTE.has(p.slug)
+      ? `${BASE}/sites/archv/teinte/${p.slug}--0.webp`
+      : cutOf(p);
 export const studio = (n: string) => `${BASE}/sites/archv/studio/${n}.jpg`;
 const stop = new Set(["en", "de", "du", "à", "style", "midi"]);
 export const shortName = (p: Product) => {
